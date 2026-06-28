@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studio Social - Dark Mode</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-base: #000000;
+            --bg-surface: #16181c;
+            --border-color: #2f3336;
+            --text-main: #e7e9ea;
+            --text-muted: #71767b;
+            --accent-primary: #1d9bf0;
+            --accent-hover: #1a8cd8;
+            --like-color: #f91880;
+            --like-bg: rgba(249, 24, 128, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        nav {
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(12px);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.5px; color: white;}
+        .nav-brand i { color: var(--accent-primary); margin-right: 8px; }
+        .nav-links span { cursor: pointer; margin-left: 25px; font-weight: 600; font-size: 1rem; color: var(--text-main); transition: color 0.2s; }
+        .nav-links span:hover { color: var(--accent-primary); }
+        .nav-links i { margin-right: 6px; }
+
+        .container { max-width: 600px; margin: 0 auto; border-left: 1px solid var(--border-color); border-right: 1px solid var(--border-color); min-height: 100vh; }
+        .section { display: none; animation: fadeIn 0.3s ease; }
+        .section.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .auth-wrapper { padding: 40px 20px; }
+        .box { background: var(--bg-surface); padding: 30px; border-radius: 16px; border: 1px solid var(--border-color); margin-bottom: 25px; }
+
+        input { width: 100%; padding: 14px 15px; margin: 8px 0 20px 0; border: 1px solid var(--border-color); border-radius: 8px; font-size: 1rem; color: white; background: transparent; box-sizing: border-box; }
+        input:focus { outline: none; border-color: var(--accent-primary); box-shadow: 0 0 0 1px var(--accent-primary); }
+
+        button.primary-btn { background: var(--accent-primary); color: white; border: none; padding: 12px 24px; font-size: 1rem; font-weight: 700; border-radius: 30px; cursor: pointer; width: 100%; transition: background 0.2s; }
+        button.primary-btn:hover { background: var(--accent-hover); }
+        button.outline-btn { background: transparent; color: var(--accent-primary); border: 1px solid var(--border-color); margin-top: 15px; padding: 12px 24px; font-size: 1rem; font-weight: 700; border-radius: 30px; cursor: pointer; width: 100%; transition: background 0.2s; }
+        button.outline-btn:hover { background: rgba(255,255,255,0.05); }
+
+        .compose-area { display: flex; gap: 15px; padding: 20px; border-bottom: 1px solid var(--border-color); }
+        .compose-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+        textarea { width: 100%; background: transparent; border: none; color: var(--text-main); font-size: 1.2rem; font-family: inherit; resize: none; outline: none; min-height: 60px; margin-top: 10px; }
+        textarea::placeholder { color: var(--text-muted); }
+        .compose-actions { display: flex; justify-content: flex-end; align-items: center; border-top: 1px solid var(--border-color); padding-top: 15px;}
+        .post-submit-btn { background: var(--accent-primary); color: white; border: none; padding: 8px 20px; font-weight: 700; border-radius: 20px; cursor: pointer; }
+
+        .post { display: flex; gap: 15px; padding: 20px; border-bottom: 1px solid var(--border-color); transition: background 0.2s; }
+        .post:hover { background: rgba(255, 255, 255, 0.03); cursor: pointer; }
+        .post-right { flex: 1; }
+        .post-header { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+        .post-author { font-weight: 700; font-size: 1rem; color: var(--text-main); }
+        .post-handle, .post-time { color: var(--text-muted); font-size: 0.95rem; }
+        .post-content { font-size: 1.05rem; line-height: 1.5; color: var(--text-main); margin-bottom: 15px; word-wrap: break-word;}
+        .action-bar { display: flex; justify-content: space-between; max-width: 400px; color: var(--text-muted); }
+        .action-item { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; }
+        .action-item i { padding: 8px; border-radius: 50%; transition: all 0.2s; }
+        .action-item.like:hover { color: var(--like-color); }
+        .action-item.like:hover i { background: var(--like-bg); }
+        .action-item.liked { color: var(--like-color); }
+        .action-item.comment:hover { color: var(--accent-primary); }
+        .action-item.comment:hover i { background: rgba(29, 155, 240, 0.1); }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-brand"><i class="fa-brands fa-space-awesome"></i> STUDIO SOCIAL</div>
+        <div class="nav-links">
+            <span onclick="showSection('feed-section')" id="nav-feed" style="display:none;"><i class="fa-solid fa-house"></i> Home</span>
+            <span onclick="logout()" id="nav-logout" style="display:none;"><i class="fa-solid fa-right-from-bracket"></i> Logout</span>
+        </div>
+    </nav>
+    <div class="container">
+        <div id="auth-section" class="section active auth-wrapper">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <i class="fa-brands fa-space-awesome" style="font-size: 3rem; color: var(--text-main);"></i>
+                <h1 style="font-size: 2.5rem; margin-top: 20px;">Happening now</h1>
+                <h3 style="color: var(--text-muted); font-weight: 400;">Join Studio Social today.</h3>
+            </div>
+            <div class="box">
+                <input type="text" id="username" placeholder="Username (e.g. tech_guru)">
+                <input type="password" id="password" placeholder="Password">
+                <button class="primary-btn" onclick="login()">Log in</button>
+                <button class="outline-btn" onclick="register()">Create account</button>
+                <p id="auth-message" style="color: var(--like-color); font-size: 0.9rem; margin-top: 15px; text-align: center;"></p>
+            </div>
+        </div>
+        <div id="feed-section" class="section">
+            <div class="compose-area">
+                <img id="my-avatar" src="https://ui-avatars.com/api/?name=User&background=random" class="compose-avatar">
+                <div style="flex: 1;">
+                    <textarea id="post-content" placeholder="What is happening?!"></textarea>
+                    <div class="compose-actions"><button class="post-submit-btn" onclick="createPost()">Post</button></div>
+                </div>
+            </div>
+            <div id="posts-container"></div>
+        </div>
+    </div>
+    <script>
+        let currentUser = null;
+        function showSection(sectionId) { document.querySelectorAll('.section').forEach(s => s.classList.remove('active')); document.getElementById(sectionId).classList.add('active'); }
+        function timeAgo(dateString) { const date = new Date(dateString); return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+        function getAvatar(username) { return `https://ui-avatars.com/api/?name=${username}&background=random&color=fff&rounded=true&bold=true`; }
+        async function register() {
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            if (!u || !p) return alert("Please fill in both fields");
+            const res = await fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u, password: p }) });
+            const data = await res.json();
+            if (data.success) { document.getElementById('auth-message').style.color = "#1d9bf0"; document.getElementById('auth-message').innerText = "Account created! You can now log in."; }
+            else { document.getElementById('auth-message').style.color = "var(--like-color)"; document.getElementById('auth-message').innerText = data.error; }
+        }
+        async function login() {
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u, password: p }) });
+            const data = await res.json();
+            if (data.success) {
+                currentUser = { id: data.userId, username: data.username };
+                document.getElementById('my-avatar').src = getAvatar(data.username);
+                document.getElementById('nav-feed').style.display = 'inline';
+                document.getElementById('nav-logout').style.display = 'inline';
+                showSection('feed-section');
+                loadFeed();
+            } else { document.getElementById('auth-message').innerText = data.error; }
+        }
+        function logout() { currentUser = null; document.getElementById('username').value = ''; document.getElementById('password').value = ''; document.getElementById('nav-feed').style.display = 'none'; document.getElementById('nav-logout').style.display = 'none'; showSection('auth-section'); }
+        async function loadFeed() {
+            const res = await fetch('/api/posts');
+            const posts = await res.json();
+            const container = document.getElementById('posts-container');
+            container.innerHTML = '';
+            posts.forEach(post => {
+                const heartClass = post.like_count > 0 ? "fa-solid fa-heart" : "fa-regular fa-heart";
+                const likedClass = post.like_count > 0 ? "liked" : "";
+                container.innerHTML += `
+                    <div class="post">
+                        <img src="${getAvatar(post.username)}" class="compose-avatar">
+                        <div class="post-right">
+                            <div class="post-header">
+                                <span class="post-author">${post.username}</span>
+                                <span class="post-handle">@${post.username.toLowerCase()}</span>
+                                <span class="post-time">· ${timeAgo(post.created_at)}</span>
+                            </div>
+                            <div class="post-content">${post.content}</div>
+                            <div class="action-bar">
+                                <div class="action-item comment"><i class="fa-regular fa-comment"></i><span>Reply</span></div>
+                                <div class="action-item like ${likedClass}" onclick="likePost(${post.id})"><i class="${heartClass}"></i><span id="like-count-${post.id}">${post.like_count > 0 ? post.like_count : ''}</span></div>
+                                <div class="action-item comment"><i class="fa-solid fa-arrow-up-from-bracket"></i></div>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+        }
+        async function createPost() {
+            if (!currentUser) return alert("You must be logged in.");
+            const content = document.getElementById('post-content').value;
+            if (!content.trim()) return;
+            const res = await fetch('/api/posts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id, content: content }) });
+            const data = await res.json();
+            if (data.success) { document.getElementById('post-content').value = ''; loadFeed(); }
+        }
+        async function likePost(postId) {
+            if (!currentUser) return alert("Please login to like posts.");
+            const res = await fetch(`/api/posts/${postId}/like`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: currentUser.id }) });
+            const data = await res.json();
+            if (data.success) { loadFeed(); }
+        }
+    </script>
+</body>
+</html>
